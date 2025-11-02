@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  {% if not results and request.method != 'POST' %}
+    <!-- HOME PAGE -->
+    <div class="d-flex flex-column align-items-center justify-content-center" style="height: 80vh;">
+      <img src="{{ url_for('static', filename='shine_black.png') }}" alt="Logo" width="180" class="mb-3">
+      <h1 class="mb-4">Music Searcher</h1>
+      <form method="POST" action="{{ url_for('handle_search') }}" class="w-50">
+        <div class="input-group">
+          <input type="text" class="form-control form-control-lg" name="query" id="query"
+                 placeholder="Cerca una canzone o un testo..." autofocus>
+          <button type="submit" class="btn btn-primary btn-lg">Cerca</button>
+        </div>
+      </form>
+    </div>
+
+  {% elif results %}
+    <!-- PAGINA RISULTATI -->
+    <div class="container mt-4" style="max-width: 900px;">
+      <!-- Logo + nome allineati e cliccabili -->
+      <div class="d-flex align-items-center mb-3">
+        <a href="{{ url_for('index') }}" class="d-flex align-items-center text-decoration-none text-dark">
+          <img src="{{ url_for('static', filename='shine_black.png') }}" alt="Logo" width="60" class="me-2">
+          <span class="fs-4 fw-bold">Music Searcher</span>
+        </a>
+      </div>
+
+      <!-- Barra di ricerca -->
+      <form method="POST" action="{{ url_for('handle_search') }}" class="mb-4">
+        <div class="input-group">
+          <input type="text" class="form-control" name="query" id="query"
+                 placeholder="Cerca una canzone o un testo..." value="{{ query }}">
+          <button type="submit" class="btn btn-primary">Cerca</button>
+        </div>
+      </form>
+
+      <!-- Paginazione e informazioni -->
+      <div class="d-flex justify-content-center align-items-center mb-3 gap-3">
+        {% if from_ > 0 %}
+          <form method="POST">
+            <input type="hidden" name="query" value="{{ query }}">
+            <input type="hidden" name="from_" value="{{ from_ - results|length }}">
+            <button type="submit" class="btn btn-secondary">← Previous</button>
+          </form>
+        {% endif %}
+
+        <span>Showing results {{ from_ + 1 }}–{{ from_ + results|length }} out of {{ total }}</span>
+
+        {% if from_ + results|length < total %}
+          <form method="POST">
+            <input type="hidden" name="query" value="{{ query }}">
+            <input type="hidden" name="from_" value="{{ from_ + results|length }}">
+            <button type="submit" class="btn btn-secondary">Next →</button>
+          </form>
+        {% endif %}
+      </div>
+
+      <!-- Risultati -->
+      {% for result in results %}
+        <div class="mb-3 p-3 border rounded shadow-sm">
+          <h5><a href="{{ url_for('get_document', id=result._id) }}">{{ result._source.title }}</a></h5>
+          <p>{{ result._source.content[:200] }}...</p>
+          <small>
+            {% if result._score %}<i>Score: {{ result._score }}</i>{% endif %}
+          </small>
+        </div>
+      {% endfor %}
+    </div>
+
+  {% elif request.method == 'POST' %}
+    <!-- Nessun risultato -->
+    <div class="container mt-4" style="max-width: 900px;">
+      <form method="POST" action="{{ url_for('handle_search') }}" class="mb-4">
+        <div class="input-group">
+          <input type="text" class="form-control" name="query" id="query"
+                 placeholder="Cerca una canzone o un testo..." value="{{ query }}">
+          <button type="submit" class="btn btn-primary">Cerca</button>
+        </div>
+      </form>
+      <p class="text-center">Nessun risultato trovato.</p>
+    </div>
+  {% endif %}
+{% endblock %}

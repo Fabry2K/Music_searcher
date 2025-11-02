@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 900px;">
+    <!-- Logo + nome allineati e cliccabili -->
+    <div class="d-flex align-items-center mb-3">
+        <a href="{{ url_for('index') }}" class="d-flex align-items-center text-decoration-none text-dark">
+            <img src="{{ url_for('static', filename='shine_black.png') }}" alt="Logo" width="60" class="me-2">
+            <span class="fs-4 fw-bold">Alta Scuola di Musica</span>
+        </a>
+    </div>
+
+    <!-- Torna indietro -->
+    <p><a href="javascript:history.back(1)" class="btn btn-primary mb-3">← Back</a></p>
+
+    <!-- Titolo del documento -->
+    <h2 class="mb-3">{{ title }}</h2>
+
+    <!-- Contenuto del documento -->
+    <div class="p-3 border rounded shadow-sm">
+        {% for paragraph in paragraphs %}
+            <p>{{ paragraph }}</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
